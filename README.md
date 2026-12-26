@@ -1,19 +1,37 @@
 # DataGood at Berkeley
 
-[Public site](https://datagood.studentorg.berkeley.edu/) · [OCF app hosting](https://docs.ocf.berkeley.edu/user-docs/services/webapps/)
+[Live website](https://datagood.studentorg.berkeley.edu/) · [Live revision](https://datagood.studentorg.berkeley.edu/revision.txt) · [Builds](https://github.com/DataGood-Berkeley/website/actions/workflows/build.yml) · [OCF operations](deploy/README.md)
 
-This repository is the source for the six-page Next.js website. The redesign was imported from `dg-landing` at `38122c2bed9a83aec4aa8c81c4e91946409606d7`. The old Express site remains in Git history. The actual running copy must also be preserved before the first merge.
+**Work here on a branch from `DataGood-Berkeley/website` → `master`.** The migration is complete. The old `dg-landing` project is a design reference. The production website runs on OCF.
 
-## Local development
+Merging builds a release. **Publishing is a separate manual action.** A newer commit on GitHub can coexist with an older live revision, for example after documentation changes. Check `/revision.txt` to find the deployed commit.
 
-Use Node 24 (`nvm install && nvm use`), then run `npm ci` and `npm run dev`. Open http://localhost:3000. The local heart editor is at `/?tune`. Saving writes a local staging file. Use `npm run heart:promote -- --dry-run` to review changes before promoting them.
+## Develop locally
 
-- Edit dates, Discord and the closed application flag in `config/join.ts`. When changing Discord, update the shortcut in `deploy/Caddyfile` and its socket test too.
-- Edit `config/team.ts` and matching square WebP photos in `public/team`. Update `config/projects.ts` and transparent project logos in `public/projects`.
-- Keep the OCF badge and Berkeley disclaimer in the footer on every page. New exported pages must use TSX and have a clean URL rewrite in the Caddyfile. The .ts heart editor endpoint is development-only.
-- Use reviewed, tracked assets. Anything under `public` can be published. Never put private notes, credentials or installers there.
+Use Node 24 and npm. From the repository root, run the following commands.
 
-## Verify a change
+```sh
+nvm install
+nvm use
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). If you already have Node 24, skip the nvm commands. Read [AGENTS.md](AGENTS.md) before changing Next.js code.
+
+| Change | Where to edit |
+| --- | --- |
+| Recruitment dates, application status and invite | `config/join.ts`. Keep the Discord shortcut in `deploy/Caddyfile` and `deploy/test-socket.sh` in sync. |
+| Roster and headshots | `config/team.ts` and square `public/team/<id>.webp` photos |
+| Projects and logos | `config/projects.ts` and transparent `public/projects/<id>.png` logos |
+| Browser title and social cards | `app/layout.tsx` and `public/datagood-group.jpg`. The heart tab icon is `app/favicon.ico`. |
+| Footer | `components/SiteFooter.tsx` and its CSS module. Preserve the linked OCF badge and Berkeley disclaimer. |
+| Routes and redirects | `app/<route>/page.tsx` plus the clean URL rewrite in `deploy/Caddyfile`. Update route and browser tests. |
+| Heart animation | Open `/?tune` in development. Preview saved edits with `npm run heart:promote -- --dry-run`, then use `npm run heart:promote` to update `config/heart.json`. |
+
+Use tracked, reviewed source files. Everything in `public` can be served, including untracked files in a local build. Keep credentials, private notes, installers and build output out of commits and release uploads.
+
+## Build and test
 
 ```sh
 npm run lint
@@ -26,21 +44,18 @@ npx playwright install chromium
 npm test
 ```
 
-The pinned Caddy download supports Linux x86-64 and Apple Silicon. Run `npm start` after the build and download to preview the export at http://127.0.0.1:4395. Stop that preview before running the browser tests.
+Run `npm run build` so the postbuild script creates the gallery bundles. The public site serves a static export. Development features such as the heart editor API are excluded. The production config includes only TSX page modules. Keep route changes compatible with a static server.
 
-The PR checks run on Linux. A successful push build on `master` also packages the exported site, the server, its configuration, a revision marker and socket tests. Artifacts expire after 30 days. No OCF credentials go into GitHub Actions. Only the server's `out` directory is public.
+The Caddy helper verifies a pinned binary on Apple Silicon or Linux x86-64. After the build and download, use `npm start` to preview the export at [127.0.0.1:4395](http://127.0.0.1:4395). Stop that preview before `npm test`. GitHub Actions runs the full suite on Linux. The release rehearsal uses a temporary home and simulated services.
 
-## Publish an approved release
+### Why the galleries are bundled
 
-Complete [first migration](deploy/README.md) before using this routine. Use a trusted checkout with Bash, GitHub CLI, SSH, rsync, shasum and an independently verified OCF host key. Sign into `gh` with repository access. SSH authenticates interactively or with an officer's configured key. Scripts never source a password file.
+OCF limits requests across the entire domain. A cold Team load once returned 17 HTTP 429 responses while individual photo URLs worked. Keep automatic link prefetching disabled. Use `GalleryImage` for photo and logo grids and maintain their original files under `public`. The build packs each gallery into a JSON response, which the client shares between cards and dialogs and retries on temporary failures. Check the browser tests on desktop and mobile before changing this behavior.
 
-1. Merge a reviewed PR and wait for **Build website** on `master` to pass.
-2. Copy the full 40-character commit SHA of that build. Run `npm run deploy -- FULL_MASTER_SHA`. Add `--stage-only` to verify a candidate without publishing.
-3. Keep the terminal connected for ten minutes. The script verifies checksums, stages privately, runs the socket tests, switches the release symlink and restarts the service. It checks the live revision and homepage and attempts automatic recovery if checks fail.
-4. Confirm the homepage, project dialog, Join page and recruitment links on a phone. Use `npm run rollback` to return to the previous release if necessary.
+## Publish an approved change
 
-On the OCF app host, use `systemctl --user status datagood.service`, `journalctl --user -u datagood.service -n 50` and `readlink ~/datagood-current` to diagnose problems. Keep logs private. If SSH disconnects during the switch, verify the service and the public /revision.txt before retrying. Check `quota -vs` regularly. Keep the live release, at least the last two known-good versions and the private original backup. Review older releases before removing any.
+1. Open a PR against `master`, review its diff and require passing checks before merging. A docs-only change normally ends here.
+2. For a site release, wait for the successful **push** build of the approved master commit. Record its full 40-character SHA.
+3. Follow [the release runbook](deploy/README.md) for SSH access, private staging, activation, the ten-minute monitor and rollback.
 
-### Gallery delivery on OCF
-
-OCF limits simultaneous requests across the domain. Use `npm run build` so the postbuild script packs each page’s gallery into a single JSON response. Continue editing the original files under `public`. The gallery component reuses those same bytes in the grid and dialogs and retries temporary failures. Keep automatic link prefetching disabled to leave room for page assets.
+Never run the old `~/website` checkout, re-enable the old push webhook or use `--first-launch` for routine updates.
