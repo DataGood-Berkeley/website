@@ -1,21 +1,71 @@
-# First migration checklist
+# OCF release runbook
 
-**Hold the merge until the launch owner signs off.** The running checkout could differ from GitHub. A push webhook and a startup command that may pull changes make a merge potentially live.
+**The first migration is complete.** Use this guide for routine releases from [DataGood-Berkeley/website](https://github.com/DataGood-Berkeley/website). The former Express app, its backups and the retired migration scripts are for disaster recovery only.
 
-## Verify before changing production
+## What runs where
 
-1. Verify the SSH host key via OCF or a previously trusted machine. Use the app host, not the general shell host. Run `ssh -o StrictHostKeyChecking=yes datagood@apphost.ocf.berkeley.edu 'bash -s' < deploy/preflight.sh`. Review service overrides, startup script, environment requirements, quota and the actual Node process privately. Never post raw credentials or logs.
-2. Compare the returned file hashes with the original official master snapshot. Review differences in the live templates, team and project configs, assets, short links and any server-only files with the site owner. Keep source-only changes out of the new design unless explicitly approved. Record the deployed revision separately.
-3. Verify the runtime first. The inspected host has glibc 2.24, below the supported minimum of 2.28 for official Node 22/24 Linux x64 builds. A Node version directory alone does not establish compatibility. If OCF has provided a supported environment since inspection, pause for a runtime review and test the Next server, native image pipeline and clean restarts on an isolated socket. Otherwise use the static build here. Never replace shared libraries on OCF.
-4. **Never start the original checkout or an unmodified copy for testing.** The inspected server unlinks the live socket regardless of PORT. The original npm start also pulls changes. Check the actual Node process with `readlink /proc/PID/exe`. On apphost run `bash deploy/backup.sh /absolute/path/to/node` from the private directory containing the migration scripts. Save the printed snapshot path privately. The original checkout, dependencies, service and runtime are preserved there.
-5. On apphost run `bash deploy/prepare-legacy.sh /absolute/path/to/backup.XXXXXXXX` with the printed path. This checks the audited Express code and replaces only the listener in a separate recovery copy. If the code differs or a recovery copy exists, stop and review. Run `bash deploy/test-legacy.sh` to compare eight pages against production on a private socket. Never run the old start-server.sh or npm hooks during recovery.
-6. Rehearse the Linux candidate before merging. From a trusted Linux checkout run the CI build and socket tests, copy out/, the pinned Linux caddy binary and deploy/Caddyfile and deploy/test-socket.sh into a new private directory on apphost, and run `bash deploy/test-socket.sh` from that directory. Never use the public socket for tests. If this fails, keep the old deployment.
+- GitHub Actions checks PRs and builds a Linux release on every push to `master`. Only successful push builds publish the `site-<SHA>` artifact. Artifacts expire after 30 days. No OCF credentials are stored in the workflow.
+- OCF terminates HTTPS and proxies the domain to `/srv/apps/datagood/datagood.sock`. The user service `datagood.service` starts Caddy via `~/datagood-current/deploy/serve.sh`. Only the release's `out/` is served. The server needs no Node install, npm build or Git pull.
+- `~/datagood-current` and `~/datagood-previous` are symlinks into `~/datagood-releases/`. The version in [revision.txt](https://datagood.studentorg.berkeley.edu/revision.txt) identifies the live build. Compare it with the approved SHA, which may differ from today's master.
+- The disabled GitHub push webhook stays disabled. **Never start the old app in `~/website`.** Its npm hooks pull code and its listener unlinks the live socket even if PORT is set. Never run `--first-launch`, the legacy backup scripts or the old migration checklist for a normal release.
 
-## Approved change window
+## Access and preflight
 
-- Rotate any previously shared plaintext credentials with the account owners. Remove plaintext copies and use the club's approved credential store.
-- After explicit approval, disable the old GitHub push webhook and prevent the existing launcher from pulling code on restart. The inspected service auto-updates. Before merging, freeze it under a separate earlier-sorting override (e.g. 80-legacy.conf) with `WorkingDirectory=%h/datagood-releases/legacy/website`, `Environment=NODE_ENV=production DG_BIND_SOCKET=/srv/apps/datagood/datagood.sock`, `ExecStart=` then `ExecStart=%h/datagood-releases/legacy/node index.js`. The legacy launcher itself requires the current release symlink once release management is active. The recovery copy never deletes a socket. If restart fails due to an occupied socket, verify the old process has stopped and the socket has no listener before asking the launch owner to clear a stale socket. Verify there are no auto-update hooks in ExecStartPre or ExecStartPost, reload user systemd and check the service before merging. Keep the original service and snapshot for recovery.
-- Merge and wait for the successful master build. Run `npm run deploy -- FULL_MASTER_SHA --stage-only`. Review the smoke tests. Then run `npm run deploy -- FULL_MASTER_SHA --first-launch` and confirm the launch prompt. This installs a final systemd override, keeps the domain and socket, and switches the service to the verified release. The legacy launcher must already exist. Do not use --first-launch again once the override exists.
-- Monitor the public site and service journal during the automatic ten-minute checks. Use `npm run rollback` if a manual reversal is needed. On the first release this returns to the frozen legacy app without executing npm startup hooks. If automatic recovery fails, restore the rehearsed legacy launcher via the user unit override and restart the service. Keep the webhook disabled.
+Use a trusted local checkout of the official repo. You need npm, Bash, GitHub CLI with Actions read access, OpenSSH, rsync and shasum. Use an authorized officer's SSH key or enter the password at the SSH prompt. The release script uses strict host-key checking. On a new machine, verify the fingerprint with OCF or an independently trusted machine before accepting it. Stop if the key changes unexpectedly.
 
-Caddy listens on the OCF Unix socket alone, using the existing proxy permissions. HTTPS terminates at OCF. The production server has no writable heart editor or webhook endpoint. Event shortcuts point to Join until their owners supply current destinations, including /datathon. The previous /education URL goes to the recruitment tracks.
+Never paste credentials, private service files or unfiltered logs into GitHub, chat or an agent prompt. The scripts do not read `.env.ocf`. Never put a password on a command line. If a credential has been shared in plaintext, arrange its rotation with the account owners.
+
+```sh
+git remote get-url origin
+git status --short --branch
+git fetch origin master
+gh auth status
+gh run list --workflow build.yml --event push --branch master --limit 5
+curl -fsS https://datagood.studentorg.berkeley.edu/revision.txt
+ssh datagood@apphost.ocf.berkeley.edu 'systemctl --user is-active datagood.service; readlink ~/datagood-current; readlink ~/datagood-previous; quota -vs'
+```
+
+Record the current and previous targets before activating. If the live service is unhealthy or another rollout is running, investigate before starting a new one. The active release, past releases and private backup share the account quota.
+
+## Stage and publish
+
+Set `SHA` to the full approved merge commit. From the local repo, confirm the matching **push** run succeeded. The release command uses the local deploy scripts, so use a reviewed checkout corresponding to the release.
+
+```sh
+SHA=REPLACE_WITH_APPROVED_40_CHARACTER_SHA
+gh run list --workflow build.yml --event push --branch master --commit "$SHA"
+npm run deploy -- "$SHA" --stage-only
+```
+
+Staging verifies checksums locally and remotely, uploads by rsync, checks the revision, starts a temporary private Unix socket and tests pages, redirects, bundles and the disabled editor. It stops the test server and leaves the public service unchanged. If any check fails, stop and inspect the failure. A missing or expired artifact requires a fresh successful build.
+
+With production approval, run the following from a stable terminal.
+
+```sh
+npm run deploy -- "$SHA"
+```
+
+The command repeats verification, switches the current symlink, reloads systemd and restarts the service. Stay connected until `Active release` and the expected SHA appear. The script checks both the socket and public revision, then checks health every 30 seconds for ten minutes. A failed check after retry triggers an attempt to restore the old target. It updates the previous symlink only after successful monitoring.
+
+**One operation at a time.** Staging, deploying and rolling back share a lock, including the monitoring window. If you see `Another release is running`, wait for it to finish. Never delete the lock or bypass the monitor. A public revision can change before the deployment command has finished.
+
+## Verify and recover
+
+```sh
+curl -fsS https://datagood.studentorg.berkeley.edu/revision.txt
+ssh datagood@apphost.ocf.berkeley.edu
+systemctl --user status datagood.service --no-pager
+readlink ~/datagood-current
+readlink ~/datagood-previous
+journalctl --user -u datagood.service -n 50 --no-pager
+exit
+```
+
+Check the public revision against the intended SHA. On desktop and mobile, open all six pages, scroll to the last team portraits and company logos, open a dialog and check Join links. Confirm the footer, favicon and social preview tags. If you see intermittent missing images, check for HTTP 429 responses and the gallery JSON request before replacing files.
+
+- **Disconnect or uncertain outcome** — Check the service, both symlinks and public revision before retrying. The monitor can restore the previous site after a failure. A busy lock means an operation is still active.
+- **Approved manual rollback** — Confirm the previous target is the intended known-good release, then run `npm run rollback` locally. Wait for monitoring and verify the public revision again. A second rollback can switch back to the version you just left.
+- **Failed recovery** — If the original site does not recover, stop issuing deploy commands. Inspect the user service and private journal with the launch owner. Preserve all snapshots. Never unlink the production socket or start an unmodified backup.
+- **Storage** — Retain the active release, at least two known-good releases and the private original snapshot. Check both symlinks and review any cleanup with the account owner first.
+
+See [OCF app hosting](https://docs.ocf.berkeley.edu/user-docs/services/webapps/) for platform details. The [original migration checklist](https://github.com/DataGood-Berkeley/website/blob/391739a3fafe088ae247d3b22e7cd1cb5a1b0bf3/deploy/README.md) is historical context only.

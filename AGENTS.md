@@ -15,3 +15,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## DataGood website
+
+- This is the canonical production repository, `DataGood-Berkeley/website`. Branch from current `master`. Read [README.md](README.md) for editing, testing and the gallery request limit.
+- Keep the static export compatible with OCF. Use `npm run build` to include postbuild gallery bundles, preserve the linked badge and disclaimer, and verify changes against the exported site.
+- A push builds an artifact. It does not authorize deployment. Read [deploy/README.md](deploy/README.md) before staging, publishing or rolling back. Check the live SHA at `/revision.txt`, respect the ten-minute release lock and report what was verified.
+- The migration is complete. Never use `--first-launch`, run the old `~/website` app, re-enable the legacy webhook or clear the production socket. Keep credentials and raw server logs private.
