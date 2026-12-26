@@ -78,3 +78,20 @@ for (const group of ["team", "projects", "student-life", "home"]) {
     }
   });
 }
+
+test("footer centers the social row and the OCF badge", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer");
+  const badge = footer.getByRole("img", { name: "Hosted by the OCF" });
+  await badge.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const bounds = await footer.boundingBox();
+  const first = await footer.getByRole("link", { name: "Facebook" }).boundingBox();
+  const last = await footer.getByRole("link", { name: "LinkedIn" }).boundingBox();
+  const image = await badge.boundingBox();
+  if (!bounds || !first || !last || !image) throw new Error("Missing footer content");
+  const center = bounds.x + bounds.width / 2;
+  expect(Math.abs((first.x + last.x + last.width) / 2 - center)).toBeLessThan(1);
+  expect(Math.abs(image.x + image.width / 2 - center)).toBeLessThan(1);
+  expect(image.y).toBeGreaterThan(last.y + last.height);
+});
