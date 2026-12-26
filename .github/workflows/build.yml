@@ -1,0 +1,47 @@
+name: Build website
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run typecheck
+      - run: bash tests/release.sh
+      - run: bash deploy/caddy.sh
+      - run: bash deploy/test-socket.sh release/caddy
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Package only tested runtime files
+        if: github.event_name == 'push'
+        run: |
+          echo "$GITHUB_SHA" > out/revision.txt
+          tar -czf release/site.tar.gz out deploy/Caddyfile deploy/test-socket.sh deploy/serve.sh -C release caddy
+          cd release
+          sha256sum site.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: site-${{ github.sha }}
+          path: |
+            release/site.tar.gz
+            release/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30

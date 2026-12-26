@@ -1,0 +1,403 @@
+/* The poster is a 1200 x 1800 composition. --u is one poster unit, so the
+   whole layout scales with its width. Below 640px it becomes a single column. */
+.wrap {
+  position: relative;
+  flex: 1;
+  background: url("/join/circuit.svg") center top / 720px;
+}
+
+.poster {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1200px;
+  aspect-ratio: 1200 / 1800;
+  margin: 0 auto;
+}
+
+.poster > * {
+  --u: calc(100cqw / 1200);
+}
+
+.trail,
+.hop {
+  fill: none;
+  stroke: #fff3f1;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 46 30;
+  filter: drop-shadow(0 2px 5px #e0526f);
+}
+
+.trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hop {
+  display: none;
+}
+
+.logo {
+  position: absolute;
+  left: calc(60 * var(--u));
+  top: calc(50 * var(--u));
+  width: calc(230 * var(--u));
+  height: auto;
+  mix-blend-mode: screen;
+}
+
+.title {
+  position: absolute;
+  left: calc(350 * var(--u));
+  top: calc(66 * var(--u));
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: calc(168 * var(--u));
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 0 0.05em #ff9aa8, 0 0 0.12em #d9536c, 0 0 0.24em #a92f4a;
+}
+
+.semester {
+  position: absolute;
+  right: 18%;
+  top: 3.3em;
+  font-size: 0.27em;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-shadow: 0 0 0.12em #ff9aa8, 0 0 0.4em #d9536c;
+}
+
+.tracksLink {
+  position: absolute;
+  left: calc(72 * var(--u));
+  top: calc(266 * var(--u));
+  font-size: max(16px, calc(26 * var(--u)));
+  line-height: 1.3;
+}
+
+.tracksLink:hover {
+  color: var(--pink);
+}
+
+.stop,
+.approach {
+  display: contents;
+}
+
+/* Objects: centred on (--x, --y), --d across. */
+.object {
+  position: absolute;
+  left: calc((var(--x) - var(--d) / 2) * var(--u));
+  top: calc((var(--y) - var(--d) / 2) * var(--u));
+  width: calc(var(--d) * var(--u));
+  height: calc(var(--d) * var(--u));
+  pointer-events: none;
+}
+
+.planetA {
+  --x: 1160;
+  --y: 366;
+  --d: 310;
+}
+
+.ringed {
+  --x: 100;
+  --y: 726;
+  --d: 380;
+}
+
+.station {
+  --x: 1010;
+  --y: 1062;
+  --d: 350;
+}
+
+.freighter {
+  --x: 184;
+  --y: 1304;
+  --d: 330;
+}
+
+.planetB {
+  --x: 62;
+  --y: 1630;
+  --d: 290;
+}
+
+.card {
+  position: absolute;
+  padding: calc(30 * var(--u)) calc(24 * var(--u)) 0 calc(24 * var(--u));
+  background: #eec8c6;
+  border: calc(4 * var(--u)) solid #c96f80;
+  border-radius: calc(20 * var(--u));
+  color: #0d0508;
+}
+
+.card1 {
+  left: calc(72 * var(--u));
+  top: calc(333 * var(--u));
+  width: calc(888 * var(--u));
+  height: calc(176 * var(--u));
+}
+
+.card2 {
+  left: calc(296 * var(--u));
+  top: calc(591 * var(--u));
+  width: calc(838 * var(--u));
+  height: calc(299 * var(--u));
+}
+
+.card3 {
+  left: calc(72 * var(--u));
+  top: calc(973 * var(--u));
+  width: calc(606 * var(--u));
+  height: calc(175 * var(--u));
+}
+
+.card4 {
+  left: calc(415 * var(--u));
+  top: calc(1231 * var(--u));
+  width: calc(720 * var(--u));
+  height: calc(253 * var(--u));
+}
+
+.card5 {
+  left: calc(72 * var(--u));
+  top: calc(1565 * var(--u));
+  width: calc(606 * var(--u));
+  height: calc(175 * var(--u));
+}
+
+.heading {
+  margin: 0;
+  padding: 0 calc(10 * var(--u)) calc(6 * var(--u));
+  border-bottom: max(1.5px, calc(3 * var(--u))) solid currentColor;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: calc(47 * var(--u));
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: calc(12 * var(--u)) calc(10 * var(--u)) 0;
+  font-size: calc(30 * var(--u));
+  line-height: 1.333;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0 1em;
+}
+
+.row strong {
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(40 * var(--u));
+}
+
+.row a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.15em;
+}
+
+.row a:hover {
+  text-decoration-thickness: 0.12em;
+}
+
+.row a[aria-disabled] {
+  color: #6e6668;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.row a:focus-visible {
+  outline-color: #8f2540;
+}
+
+.mission {
+  position: absolute;
+  left: calc(706 * var(--u));
+  top: calc(1566 * var(--u));
+  width: calc(440 * var(--u));
+  margin: 0;
+  font-size: calc(24 * var(--u));
+  line-height: 1.08;
+  color: #fff;
+}
+
+/* Below the tracks, in line with their two cards. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 min(5.5vw, 66px) clamp(56px, 7vw, 88px) min(6vw, 72px);
+}
+
+.actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(44px, 5.67vw, 68px);
+  border: 2px solid var(--pink);
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(16px, 1.83vw, 22px);
+  line-height: 1.3;
+}
+
+.actions .apply {
+  background: var(--pink);
+  color: var(--pink-ink);
+}
+
+/* Grayed out while applications are closed. */
+.actions .apply[aria-disabled],
+.actions .apply[aria-disabled]:hover {
+  border-color: #4a4a50;
+  background: #4a4a50;
+  color: #b4b4ba;
+  cursor: not-allowed;
+}
+
+.actions .server {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.actions a:hover {
+  background: var(--pink-pale);
+  border-color: var(--pink-pale);
+  color: var(--pink-ink);
+}
+
+@media (max-width: 639px) {
+  .poster {
+    aspect-ratio: auto;
+    padding: 8px 20px 48px;
+  }
+
+  .trail {
+    display: none;
+  }
+
+  .logo {
+    position: static;
+    display: block;
+    width: 112px;
+    margin: 0 auto -6px;
+  }
+
+  .title {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: fit-content;
+    margin: 0 auto 30px;
+    font-size: 17cqw;
+  }
+
+  .tracksLink {
+    position: static;
+    display: block;
+    width: fit-content;
+    margin: 0 0 8px;
+    padding: 8px 0;
+  }
+
+  .approach {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 8px 0;
+  }
+
+  .stop:nth-of-type(even) .approach {
+    flex-direction: row-reverse;
+  }
+
+  .stop:nth-of-type(even) .hop {
+    transform: scaleX(-1);
+  }
+
+  .object {
+    position: static;
+    width: 176px;
+    height: 176px;
+  }
+
+  .hop {
+    display: block;
+    width: 104px;
+    stroke-dasharray: 30 24;
+  }
+
+  .card {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 16px 14px 14px;
+    border-width: 3px;
+    border-radius: 14px;
+  }
+
+  .heading {
+    padding: 0 4px 6px;
+    font-size: 23px;
+  }
+
+  .rows {
+    display: grid;
+    gap: 8px;
+    padding: 10px 4px 0;
+    font-size: 16px;
+  }
+
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .links {
+    gap: 4px 20px;
+  }
+
+  .mission {
+    position: static;
+    width: auto;
+    margin-top: 28px;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .actions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 0 20px 56px;
+  }
+
+  .actions a {
+    min-height: 52px;
+    font-size: 18px;
+  }
+}

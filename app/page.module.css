@@ -1,0 +1,54 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 18px;
+  line-height: 1.45;
+  /* Not hidden, which would stop the header sticking. */
+  overflow: clip;
+}
+
+/* Home page: the hero fills the first screen, running up behind the header. */
+.first {
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(-1 * var(--header));
+  padding-top: var(--header);
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* iPhones and iPads only (nothing else supports this property). Safari floats its toolbar over the page,
+   so the hero runs on behind it to keep the photo off the first screen. 100lvh - 100svh is the toolbar's
+   height, and up to 34px more covers the home bar. The padding keeps the text above the toolbar. */
+@supports (-webkit-touch-callout: none) {
+  .first {
+    min-height: calc(100lvh + min(34px, 100lvh - 100svh));
+    padding-bottom: calc(100lvh - 100svh + min(34px, 100lvh - 100svh));
+  }
+}
+
+@media (min-width: 1200px) and (max-aspect-ratio: 6/5) {
+  .first {
+    min-height: 840px;
+  }
+}
+
+.missing {
+  flex: 1;
+  padding: 12vh max(20px, 4vw);
+}
+
+.missing h1 {
+  font-family: var(--display);
+  font-size: clamp(40px, 8vw, 96px);
+  margin: 0 0 24px;
+}
+
+.missing a {
+  text-decoration: underline;
+  color: var(--pink);
+}

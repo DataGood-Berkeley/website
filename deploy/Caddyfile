@@ -1,0 +1,32 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:80 {
+	bind unix/{$DG_SOCKET}|{$DG_MODE:0600}
+	root * ./out
+	encode gzip
+
+	redir /mission "/about#mission" 308
+	redir /values "/about#values" 308
+	redir /culture /student-life 308
+	redir /careers "/student-life#careers" 308
+	redir /education "/join#tracks" 308
+	redir /discord https://discord.gg/eUwWhfmFNM 302
+	@events path /zoom /mtm /infosession /welcomenight /datathon
+	redir @events /join 302
+
+	@slash path_regexp slash ^/(about|team|student-life|projects|join)/$
+	redir @slash /{re.slash.1} 308
+	@immutable path /_next/static/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+	@pages path /about /team /student-life /projects /join
+	rewrite @pages {path}.html
+	file_server
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
+}

@@ -1,0 +1,48 @@
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 40px;
+  padding: 24px max(20px, 4vw) 40px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.footer a {
+  padding: 10px 0;
+  color: var(--muted);
+}
+
+.footer a:hover {
+  color: var(--pink);
+}
+
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.hosting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #c5adba40;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.hosting img {
+  display: block;
+}
+
+.hosting p {
+  flex: 1 1 35ch;
+  max-width: 72ch;
+  margin: 0;
+}

@@ -1,0 +1,295 @@
+/* Styled after the <aside> in "Binary-Heart v1.html". Dev-only. */
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  width: min(332px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: #111116;
+  border-left: 1px solid #27262e;
+  color: #faf4f8;
+  font: 14px system-ui, sans-serif;
+  --pink: #ff91bd;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+  padding: 0 22px 12px;
+  border-bottom: 1px solid #2a2931;
+}
+
+.row .btn {
+  flex: 1;
+  padding: 7px 4px;
+}
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 22px 12px;
+}
+
+.btn {
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  background: #19181f;
+  color: #e9e5eb;
+  border: 1px solid #323139;
+  padding: 8px 13px;
+  border-radius: 9px;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--pink);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn:focus-visible,
+.save:focus-visible,
+.edges button:focus-visible,
+.range:focus-visible,
+.reveal:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.section {
+  font: 11px monospace;
+  color: #918a9a;
+  letter-spacing: 1.7px;
+  margin: 12px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid #2a2931;
+}
+
+section:first-child .section {
+  border-top: 0;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+}
+
+.group:has(.label:nth-child(odd):last-child) .label:last-child {
+  grid-column: span 2;
+}
+
+.label {
+  display: block;
+  font-size: 12px;
+}
+
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.out {
+  color: var(--pink);
+  font: 11px monospace;
+}
+
+.range {
+  appearance: none;
+  display: block;
+  background: linear-gradient(to right, var(--pink) var(--p), #373540 var(--p));
+  height: 4px;
+  width: 100%;
+  margin: 11px 0 14px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  background: #ffb4d3;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #fa82bd13;
+}
+
+.range::-moz-range-thumb {
+  background: var(--pink);
+  border: 0;
+  border-radius: 100%;
+}
+
+.edges {
+  display: flex;
+  gap: 3px;
+  background: #09090f;
+  padding: 3px;
+  border: 1px solid #292931;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.edges button {
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  background: none;
+  color: #b0abb7;
+  flex: 1;
+  padding: 6px 3px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+
+.edges button:hover {
+  color: white;
+}
+
+.edges button[aria-pressed="true"] {
+  color: #ffc0da;
+  background: #3b2131;
+  border-color: #633149;
+}
+
+.help {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #bcb6c1;
+  margin: 0 0 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.actions .btn {
+  flex: 1;
+  padding: 9px 5px;
+}
+
+.pulse {
+  color: #ffb4d3;
+  background: #311d29;
+  border-color: #5e3349;
+}
+
+.pulse svg {
+  vertical-align: middle;
+  margin: -2px 6px 0 0;
+}
+
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-size: 13px;
+  padding: 11px 12px;
+  margin-top: 4px;
+}
+
+.toggle i {
+  width: 29px;
+  height: 16px;
+  border-radius: 10px;
+  background: #48454e;
+  padding: 3px;
+}
+
+.toggle i::before {
+  content: "";
+  display: block;
+  background: white;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.toggle[aria-pressed="true"] i {
+  background: #e8649d;
+}
+
+.toggle[aria-pressed="true"] i::before {
+  margin-left: auto;
+}
+
+.foot {
+  padding: 14px 22px 18px;
+  border-top: 1px solid #2a2931;
+  background: #0d0d12;
+}
+
+.save {
+  width: 100%;
+  font: 600 14px system-ui, sans-serif;
+  cursor: pointer;
+  padding: 11px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--pink);
+  color: #2a0516;
+}
+
+.save:hover:not(:disabled) {
+  background: #ffd0e2;
+}
+
+.save:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.status {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  color: #ffc0da;
+}
+
+.meta {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #918a9a;
+}
+
+.meta code {
+  font-size: 11px;
+  color: #bcb6c1;
+}
+
+.reveal {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  font: 500 13px system-ui, sans-serif;
+  cursor: pointer;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: #19181f;
+  color: #ffc0da;
+  border: 1px solid #5e3349;
+}

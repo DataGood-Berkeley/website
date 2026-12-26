@@ -1,62 +1,42 @@
-# Installation
-> Requires NodeJS installed
+# DataGood at Berkeley
 
-`npm install`
+[Public site](https://datagood.studentorg.berkeley.edu/) · [OCF app hosting](https://docs.ocf.berkeley.edu/user-docs/services/webapps/)
 
-# Development
+This repository is the source for the six-page Next.js website. The redesign was imported from `dg-landing` at `38122c2bed9a83aec4aa8c81c4e91946409606d7`. The old Express site remains in Git history. The actual running copy must also be preserved before the first merge.
 
-`npm run watch`
+## Local development
 
-# Architecture
+Use Node 24 (`nvm install && nvm use`), then run `npm ci` and `npm run dev`. Open http://localhost:3000. The local heart editor is at `/?tune`. Saving writes a local staging file. Use `npm run heart:promote -- --dry-run` to review changes before promoting them.
 
-> The architecture of the backend code
+- Edit dates, Discord and the closed application flag in `config/join.ts`. When changing Discord, update the shortcut in `deploy/Caddyfile` and its socket test too.
+- Edit `config/team.ts` and matching square WebP photos in `public/team`. Update `config/projects.ts` and transparent project logos in `public/projects`.
+- Keep the OCF badge and Berkeley disclaimer in the footer on every page. New exported pages must use TSX and have a clean URL rewrite in the Caddyfile. The .ts heart editor endpoint is development-only.
+- Use reviewed, tracked assets. Anything under `public` can be published. Never put private notes, credentials or installers there.
 
-`./index.js`: Contains the endpoints for serving static files with the handlebars framework
+## Verify a change
 
-`./src`: Contains source code material such as handlebars (`.hbs`) and sass (`.scss`) files; these files must be compiled first before it can be displayed as HTML/CSS respectively
+```sh
+npm run lint
+npm run build
+npm run typecheck
+bash deploy/caddy.sh
+bash deploy/test-socket.sh release/caddy
+bash tests/release.sh
+npx playwright install chromium
+npm test
+```
 
-`./public`: Contains files that do not need to be pre-compiled. Images located in this file should be compressed to a `.webp` to save space unless lossless resolution is required (such as the case with the logo). The `css` folder should be ignored as this is the path to the compiled sass files.
+The pinned Caddy download supports Linux x86-64 and Apple Silicon. Run `npm start` after the build and download to preview the export at http://127.0.0.1:4395. Stop that preview before running the browser tests.
 
-`./config`: Contains configuration files for the website as `.yml` files (YAML files)
+The PR checks run on Linux. A successful push build on `master` also packages the exported site, the server, its configuration, a revision marker and socket tests. Artifacts expire after 30 days. No OCF credentials go into GitHub Actions. Only the server's `out` directory is public.
 
-# npm commands
+## Publish an approved release
 
-> Node package manager commands located in `./package.json`
+Complete [first migration](deploy/README.md) before using this routine. Use a trusted checkout with Bash, GitHub CLI, SSH, rsync, shasum and an independently verified OCF host key. Sign into `gh` with repository access. SSH authenticates interactively or with an officer's configured key. Scripts never source a password file.
 
-To run these npm commands, you can simply do `npm run <COMMAND_NAME>`
+1. Merge a reviewed PR and wait for **Build website** on `master` to pass.
+2. Copy the full 40-character commit SHA of that build. Run `npm run deploy -- FULL_MASTER_SHA`. Add `--stage-only` to verify a candidate without publishing.
+3. Keep the terminal connected for ten minutes. The script verifies checksums, stages privately, runs the socket tests, switches the release symlink and restarts the service. It checks the live revision and homepage and attempts automatic recovery if checks fail.
+4. Confirm the homepage, project dialog, Join page and recruitment links on a phone. Use `npm run rollback` to return to the previous release if necessary.
 
-`prestart`: Pull from Github, install dependencies, and compile sass files before starting the program
-
-`postinstall`: After installing dependencies, compile sass files
-
-`build`: An alias to `build:sass`
-
-`start`: Run the `./index.js` file as a NodeJS program. This is the primary command used in a **production environment**.
-
-`test`: No operation
-
-`watch:express`: Watch the `./index.js` file for changes; auto-reload the program (backend) when the file is modified
-
-`build:sass`: Compile sass files
-
-`watch:sass`: Watch sass files. If there are any changes, recompile sass files
-
-`watch:browser`: Open the website onto a browser. If there are any changes to static files, reload the browser.
-
-`watch`: Run `watch:express`, `watch:sass`, `watch:browser`. This is the primary command used in a **development environment**.
-
-`lint`: Lint your JavaScript files.
-
-`lint:fix`: Fix your JavaScript files to the best of the linter's ability.
-
-NOTE: When you do `git commit`, the pre-commit lint will attempt to run. If the linter exits with an error, then the commit is aborted. Resolve all linting errors before trying to commit again. If there are issues committing with Github Desktop, try committing with the `git` command in a terminal.
-
-# Website
-
-https://datagood.berkeley.edu/
-
-# Deploy Instructions
-
-ssh into vampires.ocf.berkeley.edu
-
-change to test deploy
+On the OCF app host, use `systemctl --user status datagood.service`, `journalctl --user -u datagood.service -n 50` and `readlink ~/datagood-current` to diagnose problems. Keep logs private. If SSH disconnects during the switch, verify the service and the public /revision.txt before retrying. Check `quota -vs` regularly. Keep the live release, at least the last two known-good versions and the private original backup. Review older releases before removing any.
