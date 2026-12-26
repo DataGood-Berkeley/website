@@ -45,3 +45,36 @@ test("exported pages hydrate, navigate and preserve recruitment settings", async
   await expect.poll(() => page.locator("main canvas[width]").count()).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
+
+for (const group of ["team", "projects", "student-life", "home"]) {
+  test(`${group} loads every gallery image after a rate-limited response`, async ({ page }) => {
+    let attempts = 0;
+    const urls: string[] = [];
+    page.on("request", request => {
+      if (request.url().startsWith("http")) urls.push(request.url());
+    });
+    await page.route(`**/galleries/${group}.json`, route => {
+      attempts++;
+      if (attempts === 1) return route.fulfill({ status: 429 });
+      return route.continue();
+    });
+    await page.goto(group === "home" ? "/" : "/" + group);
+    const photos = page.locator(`img[data-gallery="${group}"]`);
+    await expect(photos.first()).toBeAttached();
+    const total = await photos.count();
+    expect(total).toBeGreaterThan(1);
+    await expect.poll(() => photos.evaluateAll(elements => elements.filter(element => {
+      const img = element as HTMLImageElement;
+      return img.complete && img.naturalWidth > 1 && img.currentSrc.startsWith("data:image/");
+    }).length), { timeout: 10000 }).toBe(total);
+    expect(attempts).toBe(2);
+    // Include the document, JS, fonts and the simulated retry in the cold-load budget.
+    expect(urls.length, urls.join("\n")).toBeLessThanOrEqual(20);
+    if (group === "team") {
+      await page.locator('[aria-haspopup="dialog"]').last().click();
+      const portrait = page.locator("dialog img");
+      await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(1);
+      expect(attempts).toBe(2);
+    }
+  });
+}

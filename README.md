@@ -40,3 +40,7 @@ Complete [first migration](deploy/README.md) before using this routine. Use a tr
 4. Confirm the homepage, project dialog, Join page and recruitment links on a phone. Use `npm run rollback` to return to the previous release if necessary.
 
 On the OCF app host, use `systemctl --user status datagood.service`, `journalctl --user -u datagood.service -n 50` and `readlink ~/datagood-current` to diagnose problems. Keep logs private. If SSH disconnects during the switch, verify the service and the public /revision.txt before retrying. Check `quota -vs` regularly. Keep the live release, at least the last two known-good versions and the private original backup. Review older releases before removing any.
+
+### Gallery delivery on OCF
+
+OCF limits simultaneous requests across the domain. Use `npm run build` so the postbuild script packs each page’s gallery into a single JSON response. Continue editing the original files under `public`. The gallery component reuses those same bytes in the grid and dialogs and retries temporary failures. Keep automatic link prefetching disabled to leave room for page assets.

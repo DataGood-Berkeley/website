@@ -1,4 +1,5 @@
-import Image, { getImageProps } from "next/image";
+import { getImageProps } from "next/image";
+import GalleryImage from "@/components/GalleryImage";
 import type { CSSProperties } from "react";
 import CtaBand from "@/components/CtaBand";
 import { APPLY, SERVER } from "@/config/join";
@@ -82,7 +83,7 @@ function PhotoRow({ photos }: { photos: Photo[] }) {
         // The row is 92% of the screen, shared out by ratio. On phones the first photo gets its own line.
         const share = Math.ceil((92 * ratio) / total);
         return (
-          <Image
+          <GalleryImage
             key={photo.id}
             src={`/student-life/${photo.id}.webp`}
             alt={photo.alt}
@@ -155,7 +156,7 @@ export default function StudentLife() {
         <ul className={styles.companies}>
           {COMPANIES.map(({ name, file, ratio, scale = 1 }) => (
             <li key={file}>
-              <Image
+              <GalleryImage
                 src={`/student-life/logos/${file}.svg`}
                 alt={name}
                 width={Math.round(ratio * 100)}

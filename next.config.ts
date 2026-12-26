@@ -7,6 +7,8 @@ export default function config(phase: string): NextConfig {
   }
   return {
     output: "export",
+    // Leave room for scripts and gallery requests under OCF’s shared burst limit.
+    experimental: { inlineCss: true },
     // Page modules are TSX. The local heart editor's GET/PUT route is a .ts file.
     pageExtensions: ["tsx"],
     cacheComponents: false,

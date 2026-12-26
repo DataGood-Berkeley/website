@@ -38,6 +38,11 @@ check /careers 308 '/student-life#careers'
 check /education 308 '/join#tracks'
 check /discord 302 'https://discord.gg/eUwWhfmFNM'
 for path in /zoom /mtm /infosession /welcomenight /datathon; do check "$path" 302 /join; done
+for group in team projects student-life home; do
+  check "/galleries/$group.json" 200
+  grep -iq 'Content-Type: application/json' "$dir/headers"
+  cmp "$dir/body" "out/galleries/$group.json"
+done
 check /team/ 308 /team
 check /api/heart-config 404
 check /missing-test-page 404
