@@ -1,0 +1,182 @@
+.life {
+  --m: max(20px, 4vw);
+  --gap: clamp(64px, 7.5vw, 116px);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* Runs up behind the see-through site header. isolation keeps the photo above the page background. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(680px, 66vw, 1060px);
+  margin-top: calc(-1 * var(--header));
+  padding: clamp(108px, 8.6vw, 130px) var(--m) 0;
+  background: var(--bg);
+  /* The sky color carries on above the hero when the open menu pushes it down. */
+  box-shadow: 0 -400px #1c1f2b;
+}
+
+/* The photo grows with the screen, so the hero has to as well, or the text lands on people's heads. */
+@media (min-width: 1720px) {
+  .hero {
+    min-height: calc(36vw + 440px);
+  }
+}
+
+.heroPhoto {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(56px, 11.5vw, 176px);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: var(--word);
+  text-wrap: balance;
+}
+
+.intro {
+  max-width: 84ch;
+  margin: clamp(18px, 2vw, 28px) 0 0;
+  font-size: clamp(18px, 1.6vw, 23px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.section {
+  padding: 0 var(--m) var(--gap);
+}
+
+.hero + .section {
+  padding-top: var(--gap);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px 48px;
+  padding-bottom: 28px;
+}
+
+.split h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(34px, 3.6vw, 52px);
+  line-height: 1;
+  color: var(--word);
+}
+
+.split p {
+  max-width: 60ch;
+  margin: 0;
+  font-size: clamp(17px, 1.4vw, 20px);
+  text-wrap: pretty;
+}
+
+.photos {
+  display: flex;
+  gap: 12px;
+}
+
+/* --ratio is the photo's width over its height, so every photo in a row is the same height. */
+.photos img {
+  display: block;
+  flex: var(--ratio) 1 0%;
+  width: 0;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  object-fit: cover;
+}
+
+/* Every logo covers about the same area, so wide wordmarks sit shorter than compact symbols.
+   --logo is the side of a square with that area. --size is the logo's width relative to it.
+   Sizes and gaps follow the screen width so 24 logos stay on three lines above 900px. */
+.companies {
+  --logo: 4.6vw;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3vw;
+  margin: 0;
+  padding: 12px 0 0;
+  list-style: none;
+}
+
+.companies img {
+  display: block;
+  width: calc(var(--logo) * var(--size));
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .companies {
+    --logo: 46px;
+    gap: 28px 32px;
+  }
+}
+
+@media (max-width: 820px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .companies {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 20px;
+    place-items: center;
+  }
+
+  /* The widest wordmarks are wider than a column. */
+  .companies img {
+    max-width: 100%;
+  }
+
+  /* The text sits on the photo's sky color, with the photo below it. */
+  .hero {
+    min-height: 0;
+    padding-top: 118px;
+    padding-bottom: 112vw;
+    background: #1c1f2b;
+  }
+
+  .heroPhoto {
+    inset: auto 0 0;
+    height: 150vw;
+  }
+
+  /* Starts 1vw above the photo and fades out over its sky, so the photo's top edge doesn't show. */
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 81vw;
+    z-index: -1;
+    height: 70vw;
+    background: linear-gradient(#1c1f2b, rgb(28 31 43 / 0));
+  }
+
+  .photos {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .photos img:first-child {
+    flex: 1 1 100%;
+  }
+}

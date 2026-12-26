@@ -1,0 +1,24 @@
+/* A wide band cut from the photo. --zoom enlarges it, --shift is the share cropped off the top. */
+.band {
+  --zoom: 1;
+  --shift: 0.146;
+  position: relative;
+  aspect-ratio: 3200 / 815;
+  overflow: hidden;
+}
+
+.photo {
+  position: relative;
+  width: calc(100% * var(--zoom));
+  margin-left: calc((1 - var(--zoom)) * 50%);
+  /* 57.1875% is the photo's height as a share of its width. */
+  margin-top: calc(var(--shift) * var(--zoom) * -57.1875%);
+  aspect-ratio: 3200 / 1830;
+}
+
+@media (max-width: 639px) {
+  .band {
+    --zoom: 2.4;
+    aspect-ratio: 1 / 0.6;
+  }
+}

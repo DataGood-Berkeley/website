@@ -1,0 +1,41 @@
+:root {
+  --bg: #08080d;
+  --fg: #f6e9f0;
+  --pink: #ff91bd;
+  --pink-pale: #ffd0e2;
+  --pink-ink: #2a0516;
+  --word: #ffdcf2;
+  --muted: #c5adba;
+  --display: var(--font-display), system-ui, sans-serif;
+  --sans: var(--font-sans), system-ui, sans-serif;
+  --header: 74px;
+}
+
+/* Keeps jump links from landing under the sticky header. */
+html {
+  scroll-padding-top: var(--header);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+a {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--pink);
+}
+
+a:focus-visible,
+canvas:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 4px;
+}
