@@ -10,7 +10,9 @@ const SOCIAL = [
 export default function SiteFooter() {
   return (
     <footer className={styles.footer}>
-      <a href="mailto:datagood@berkeley.edu">datagood@berkeley.edu</a>
+      <a className={styles.email} href="mailto:datagood@berkeley.edu">
+        datagood@<wbr />berkeley.edu
+      </a>
       <div className={styles.social}>
         {SOCIAL.map((item) => (
           <a key={item.href} href={item.href}>
@@ -18,15 +20,13 @@ export default function SiteFooter() {
           </a>
         ))}
       </div>
-      <div className={styles.hosting}>
-        <a href="https://www.ocf.berkeley.edu/">
-          <Image src="/ocf-hosted-penguin.svg" alt="Hosted by the OCF" width={125} height={50} />
-        </a>
-        <p>
-          We are a student group acting independently of the University of California. We take full responsibility for
-          our organization and this web site.
-        </p>
-      </div>
+      <a className={styles.badge} href="https://www.ocf.berkeley.edu/">
+        <Image src="/ocf-hosted-penguin.svg" alt="Hosted by the OCF" width={125} height={50} />
+      </a>
+      <p className={styles.disclaimer}>
+        We are a student group acting independently of the University of California. We take full responsibility for
+        our organization and this web site.
+      </p>
     </footer>
   );
 }

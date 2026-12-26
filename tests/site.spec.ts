@@ -79,19 +79,32 @@ for (const group of ["team", "projects", "student-life", "home"]) {
   });
 }
 
-test("footer centers the social row and the OCF badge", async ({ page }) => {
+test("footer keeps email left, socials centered and OCF right on the same row", async ({ page }, info) => {
   await page.goto("/");
   const footer = page.locator("footer");
   const badge = footer.getByRole("img", { name: "Hosted by the OCF" });
   await badge.scrollIntoViewIfNeeded();
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const bounds = await footer.boundingBox();
+  const email = await footer.locator('a[href^="mailto:"]').boundingBox();
   const first = await footer.getByRole("link", { name: "Facebook" }).boundingBox();
   const last = await footer.getByRole("link", { name: "LinkedIn" }).boundingBox();
   const image = await badge.boundingBox();
-  if (!bounds || !first || !last || !image) throw new Error("Missing footer content");
+  const disclaimer = await footer.locator("p").boundingBox();
+  if (!bounds || !email || !first || !last || !image || !disclaimer) throw new Error("Missing footer content");
   const center = bounds.x + bounds.width / 2;
-  expect(Math.abs((first.x + last.x + last.width) / 2 - center)).toBeLessThan(1);
-  expect(Math.abs(image.x + image.width / 2 - center)).toBeLessThan(1);
-  expect(image.y).toBeGreaterThan(last.y + last.height);
+  const rowY = image.y + image.height / 2;
+  expect(Math.abs(email.y + email.height / 2 - rowY)).toBeLessThan(1);
+  expect(Math.abs((first.y + last.y + last.height) / 2 - rowY)).toBeLessThan(1);
+  expect(email.x + email.width).toBeLessThan(first.x);
+  expect(last.x + last.width).toBeLessThan(image.x);
+  expect(Math.abs(email.x - (bounds.x + bounds.width - image.x - image.width))).toBeLessThan(1);
+  if (info.project.name === "desktop") {
+    expect(Math.abs(first.y - last.y)).toBeLessThan(1);
+    expect(Math.abs((first.x + last.x + last.width) / 2 - center)).toBeLessThan(1);
+  } else {
+    expect(Math.abs(first.x + first.width / 2 - center)).toBeLessThan(1);
+    expect(Math.abs(last.x + last.width / 2 - center)).toBeLessThan(1);
+  }
+  expect(disclaimer.y - Math.max(image.y + image.height, last.y + last.height)).toBeLessThanOrEqual(13);
 });
