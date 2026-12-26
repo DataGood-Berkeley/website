@@ -108,3 +108,20 @@ test("footer keeps email left, socials centered and OCF right on the same row", 
   }
   expect(disclaimer.y - Math.max(image.y + image.height, last.y + last.height)).toBeLessThanOrEqual(13);
 });
+
+test("each shared URL has the club title, group preview and heart icon without JavaScript", async ({ request }) => {
+  const image = "https://datagood.studentorg.berkeley.edu/datagood-group.jpg";
+  for (const path of ["/", "/team", "/join", "/projects", "/about", "/student-life"]) {
+    const html = await (await request.get(path)).text();
+    expect(html).toContain("<title>DataGood at Berkeley</title>");
+    expect(html).toContain('property="og:title" content="DataGood at Berkeley"');
+    expect(html).toContain('name="twitter:title" content="DataGood at Berkeley"');
+    expect(html).toContain(`property="og:image" content="${image}"`);
+    expect(html).toContain(`name="twitter:image" content="${image}"`);
+    expect(html).toContain('name="twitter:card" content="summary_large_image"');
+    expect(html).toContain('rel="icon" href="/favicon.ico');
+  }
+  const photo = await request.get("/datagood-group.jpg");
+  expect(photo.status()).toBe(200);
+  expect(photo.headers()["content-type"]).toBe("image/jpeg");
+});

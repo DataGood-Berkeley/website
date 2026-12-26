@@ -5,7 +5,6 @@ import StudentLife from "@/components/student-life/StudentLife";
 import styles from "../page.module.css";
 
 export const metadata: Metadata = {
-  title: "Student life | datagood",
   description: "Socials, retreats, lineages and banquets at datagood, UC Berkeley, and where our members go next.",
 };
 
