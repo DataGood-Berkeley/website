@@ -1,31 +1,27 @@
 #!/usr/bin/env bash
-# Run on OCF only after the live entrypoint and its socket handling have been reviewed.
+# Run on apphost after inspecting the live service and actual Node executable.
 set -euo pipefail
 umask 077
+node=${1:?Pass the absolute path to the running Node binary}
+[[ $node == "$HOME"/.nvm/versions/node/*/bin/node && -x $node ]]
 cd "$HOME"
 root=$HOME/datagood-releases
+[[ ! -L $root ]]
 mkdir -p "$root"
-[[ ! -e "$root/legacy" ]]
+[[ -O $root && $(stat -c %a "$root") == 700 ]]
 backup=$(mktemp -d "$root/backup.XXXXXXXX")
 echo "Private backup: $backup"
 cp -a website "$backup/website"
 systemctl --user cat datagood.service > "$backup/original.service"
+cp -a .config/systemd/user/datagood.service "$backup/datagood.service"
 git -C "$backup/website" rev-parse HEAD > "$backup/commit"
-# Refuse a partial backup or a concurrently modified source tree.
-changes=$(rsync -acni --delete website/ "$backup/website/")
-[[ -z $changes ]] || { echo 'Source changed during backup. Inspect the private copy.' >&2; exit 1; }
-# Keep the backup pristine. Roll back with the original runtime and no npm hooks.
-node=$1
-[[ $node == "$HOME"/.nvm/versions/node/*/bin/node && -x $node ]]
-[[ -f $backup/website/index.js && -d $backup/website/node_modules ]]
-mkdir -p "$root/legacy/deploy"
-cp -a "$backup/website" "$root/legacy/website"
-ln -s "$node" "$root/legacy/node"
-cat > "$root/legacy/deploy/serve.sh" <<'LAUNCH'
-#!/usr/bin/env bash
-set -euo pipefail
-cd -P "$(dirname "$0")/../website"
-export PORT=${DG_LEGACY_TEST_SOCKET:-/srv/apps/datagood/datagood.sock}
-exec ../node index.js
-LAUNCH
-chmod 700 "$root/legacy/deploy/serve.sh"
+cp -p "$node" "$backup/node"
+cmp "$node" "$backup/node"
+printf '%s\n' "$node" > "$backup/node.path"
+# Dry run only. Catch changed, missing and extra files.
+rsync -acni --delete website/ "$backup/website/" > "$backup/check"
+test ! -s "$backup/check"
+cmp .config/systemd/user/datagood.service "$backup/datagood.service"
+cd "$backup"
+sha256sum node datagood.service original.service website/index.js website/package.json website/start-server.sh > checksums
+sha256sum -c checksums
