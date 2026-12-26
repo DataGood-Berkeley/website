@@ -11,7 +11,8 @@
     "test": "playwright test",
     "typecheck": "tsc --noEmit",
     "deploy": "bash deploy/release.sh",
-    "rollback": "bash deploy/release.sh rollback"
+    "rollback": "bash deploy/release.sh rollback",
+    "postbuild": "node scripts/gallery-images.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

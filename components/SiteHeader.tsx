@@ -60,6 +60,7 @@ export default function SiteHeader({ current, logoAfter }: { current?: string; l
   return (
     <header className={scrolled ? `${styles.header} ${styles.scrolled}` : styles.header}>
       <Link
+        prefetch={false}
         href="/"
         className={showLogo ? styles.home : `${styles.home} ${styles.away}`}
         aria-label="datagood home"
@@ -80,6 +81,7 @@ export default function SiteHeader({ current, logoAfter }: { current?: string; l
       <nav id="site-menu" aria-label="Main" className={open ? `${styles.nav} ${styles.open}` : styles.nav}>
         {NAV.map((item) => (
           <Link
+            prefetch={false}
             key={item.href}
             href={item.href}
             className={`${styles.link} ${styles.pg}`}

@@ -42,11 +42,11 @@ export default function HeroSection() {
             <a className={styles.cta} href="mailto:datagood@berkeley.edu" onMouseEnter={beat} onFocus={beat}>
               Partner with us
             </a>
-            <Link className={styles.join} href="/join">
+            <Link prefetch={false} className={styles.join} href="/join">
               Join us
             </Link>
           </div>
-          <Link className={styles.past} href="/projects">
+          <Link prefetch={false} className={styles.past} href="/projects">
             See our past work
             <svg aria-hidden="true" width="18" height="14" viewBox="0 0 18 14">
               <path d="M0 7h16M10 1l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" />

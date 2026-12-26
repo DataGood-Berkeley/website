@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import GalleryImage from "@/components/GalleryImage";
 import { useEffect, useRef, useState } from "react";
 import { AREAS, PROJECTS, type Project } from "@/config/projects";
 import { wrapTab } from "@/lib/wrapTab";
@@ -95,7 +95,7 @@ export default function ProjectWall() {
           >
             {project.logoWidth ? (
               <span className={styles.logo} style={{ width: `${project.logoWidth}%` }}>
-                <Image
+                <GalleryImage
                   src={`/projects/${project.id}.png`}
                   alt={project.name}
                   fill

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import GalleryImage from "@/components/GalleryImage";
 import Link from "next/link";
 import styles from "./HomeSections.module.css";
 
@@ -40,11 +40,11 @@ export default function HomeSections() {
               </div>
             ))}
           </dl>
-          <Link className={styles.link} href="/about">
+          <Link prefetch={false} className={styles.link} href="/about">
             More about us
           </Link>
         </div>
-        <Image
+        <GalleryImage
           src="/home/about.webp"
           alt="Seven DataGood members on the steps of a campus building"
           width={1400}
@@ -66,7 +66,7 @@ export default function HomeSections() {
       </section>
 
       <section id="partner" className={`${styles.section} ${styles.split}`}>
-        <Image
+        <GalleryImage
           src="/home/project-team.webp"
           alt="A DataGood project team in suits"
           width={1400}
@@ -95,17 +95,17 @@ export default function HomeSections() {
             </p>
           </div>
           <div className={styles.links}>
-            <Link className={styles.link} href="/join">
+            <Link prefetch={false} className={styles.link} href="/join">
               Join DataGood
             </Link>
-            <Link className={styles.link} href="/student-life">
+            <Link prefetch={false} className={styles.link} href="/student-life">
               Student life
             </Link>
           </div>
         </div>
         <div className={styles.photos}>
           {PHOTOS.map((photo) => (
-            <Image key={photo.src} src={photo.src} alt={photo.alt} width={1000} height={750} sizes="31vw" />
+            <GalleryImage key={photo.src} src={photo.src} alt={photo.alt} width={1000} height={750} sizes="31vw" />
           ))}
         </div>
       </section>

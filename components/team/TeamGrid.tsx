@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import GalleryImage from "@/components/GalleryImage";
 import { useEffect, useRef, useState } from "react";
 import { TEAM, type Member } from "@/config/team";
 import { wrapTab } from "@/lib/wrapTab";
@@ -15,7 +15,7 @@ function Photo({ member, sizes }: { member: Member; sizes: string }) {
     <span className={styles.photo}>
       {/* Shows until the photo loads, or if it is missing. */}
       <span aria-hidden="true">{initials}</span>
-      <Image
+      <GalleryImage
         className={member.tightPhoto ? styles.tight : undefined}
         src={`/team/${member.id}.webp`}
         alt=""

@@ -21,7 +21,7 @@ export default function ProjectCta() {
           <strong>Research projects</strong> are teams of two or three that go through the whole data science process,
           with no outside client.
         </p>
-        <Link className={styles.join} href="/join">
+        <Link prefetch={false} className={styles.join} href="/join">
           Join the club
         </Link>
       </section>
