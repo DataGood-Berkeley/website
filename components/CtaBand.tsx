@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./CtaBand.module.css";
 
 type Action = { href: string; label: string; closed?: boolean };
@@ -22,9 +23,15 @@ export default function CtaBand({
       <div>
         <p>{text}</p>
         <div className={styles.actions}>
-          <a className={styles.button} href={button.closed ? undefined : button.href} aria-disabled={button.closed}>
-            {button.label}
-          </a>
+          {button.href.startsWith("/") && !button.closed ? (
+            <Link prefetch={false} className={styles.button} href={button.href}>
+              {button.label}
+            </Link>
+          ) : (
+            <a className={styles.button} href={button.closed ? undefined : button.href} aria-disabled={button.closed}>
+              {button.label}
+            </a>
+          )}
           {link && (
             <a className={styles.link} href={link.href}>
               {link.label}

@@ -26,7 +26,7 @@ check() {
     tr -d '\r' < "$dir/headers" | grep -Fxi "Location: $3" || { cat "$dir/headers"; exit 1; }
   fi
 }
-for path in / /about /projects /join /team /student-life; do
+for path in / /about /projects /join /team /student-life /partner; do
   check "$path" 200
   grep -Fq 'We are a student group acting independently' "$dir/body"
   grep -Fq '/ocf-hosted-penguin.svg' "$dir/body"
@@ -44,6 +44,7 @@ for group in team projects student-life home; do
   cmp "$dir/body" "out/galleries/$group.json"
 done
 check /team/ 308 /team
+check /partner/ 308 /partner
 check /api/heart-config 404
 check /missing-test-page 404
 check /models/station.bin 200

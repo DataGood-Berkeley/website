@@ -44,7 +44,7 @@ const isPast = (id: string) => {
 };
 
 /**
- * `current` is the href of the nav item for the page being shown.
+ * `current` is the href of the header link for the page being shown.
  * `logoAfter` is the id of an element that must scroll behind the header before the logo shows.
  */
 export default function SiteHeader({ current, logoAfter }: { current?: string; logoAfter?: string }) {
@@ -93,9 +93,15 @@ export default function SiteHeader({ current, logoAfter }: { current?: string; l
           </Link>
         ))}
       </nav>
-      <a className={styles.partner} href="mailto:datagood@berkeley.edu">
+      <Link
+        prefetch={false}
+        className={styles.partner}
+        href="/partner"
+        aria-current={current === "/partner" ? "page" : undefined}
+        onClick={() => setOpen(false)}
+      >
         Partner with us
-      </a>
+      </Link>
       <button
         type="button"
         className={styles.burger}

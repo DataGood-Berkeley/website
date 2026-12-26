@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { APPLY, SERVER } from "../config/join";
+import { CLIENT_IDS, EMAIL_LINK } from "../config/partner";
 
 test("exported pages hydrate, navigate and preserve recruitment settings", async ({ page }, info) => {
   const errors: string[] = [];
@@ -79,6 +80,39 @@ for (const group of ["team", "projects", "student-life", "home"]) {
   });
 }
 
+test("partner links open the partner page, which loads its images and prefilled email", async ({ page }) => {
+  const urls: string[] = [];
+  page.on("request", request => {
+    if (request.url().startsWith("http")) urls.push(request.url());
+  });
+  await page.goto("/partner");
+  const photo = page.getByAltText("Five DataGood members in suits");
+  await expect.poll(() => photo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(1);
+  const logos = page.locator('img[data-gallery="projects"]');
+  await expect(logos).toHaveCount(CLIENT_IDS.length);
+  await expect.poll(() => logos.evaluateAll(elements => elements.filter(element => {
+    const img = element as HTMLImageElement;
+    return img.naturalWidth > 1 && img.currentSrc.startsWith("data:image/");
+  }).length)).toBe(CLIENT_IDS.length);
+  expect(urls.length, urls.join("\n")).toBeLessThanOrEqual(20);
+  const email = page.getByRole("main").getByRole("link", { name: "Email us" });
+  await expect(email).toHaveCount(2);
+  for (const link of await email.all()) await expect(link).toHaveAttribute("href", EMAIL_LINK);
+
+  const partner = page.getByRole("link", { name: "Partner with us" });
+  for (const path of ["/", "/projects"]) {
+    await page.goto(path);
+    for (const link of await partner.all()) await expect(link).toHaveAttribute("href", "/partner");
+    await page.locator("header").getByRole("link", { name: "Partner with us" }).click();
+    await expect(page).toHaveURL(/\/partner$/);
+    await expect(page.locator("header").getByRole("link", { name: "Partner with us" })).toHaveAttribute("aria-current", "page");
+  }
+  await page.goto("/projects");
+  await page.locator('[aria-haspopup="dialog"]').first().click();
+  await page.getByRole("dialog").getByRole("link", { name: "Partner with us" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Bring us a problem" })).toBeVisible();
+});
+
 test("footer keeps email left, socials centered and OCF right on the same row", async ({ page }, info) => {
   await page.goto("/");
   const footer = page.locator("footer");
@@ -111,7 +145,7 @@ test("footer keeps email left, socials centered and OCF right on the same row", 
 
 test("each shared URL has the club title, group preview and heart icon without JavaScript", async ({ request }) => {
   const image = "https://datagood.studentorg.berkeley.edu/datagood-group.jpg";
-  for (const path of ["/", "/team", "/join", "/projects", "/about", "/student-life"]) {
+  for (const path of ["/", "/team", "/join", "/projects", "/about", "/student-life", "/partner"]) {
     const html = await (await request.get(path)).text();
     expect(html).toContain("<title>DataGood at Berkeley</title>");
     expect(html).toContain('property="og:title" content="DataGood at Berkeley"');

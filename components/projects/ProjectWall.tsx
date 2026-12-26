@@ -1,6 +1,7 @@
 "use client";
 
 import GalleryImage from "@/components/GalleryImage";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AREAS, PROJECTS, type Project } from "@/config/projects";
 import { wrapTab } from "@/lib/wrapTab";
@@ -49,9 +50,9 @@ function ProjectSheet({ project, onClose }: { project: Project; onClose: () => v
                 <dd>{project.methods}</dd>
               </div>
             </dl>
-            <a className={styles.button} href="mailto:datagood@berkeley.edu">
+            <Link prefetch={false} className={styles.button} href="/partner">
               Partner with us
-            </a>
+            </Link>
           </div>
         </div>
       </div>
