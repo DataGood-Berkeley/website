@@ -6,7 +6,6 @@ import SiteHeader from "@/components/SiteHeader";
 import styles from "../page.module.css";
 
 export const metadata: Metadata = {
-  title: "Projects | datagood",
   description: "The organizations datagood at UC Berkeley has worked with, what we built for them, and our student research.",
 };
 

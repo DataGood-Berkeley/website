@@ -5,7 +5,6 @@ import SiteHeader from "@/components/SiteHeader";
 import styles from "../page.module.css";
 
 export const metadata: Metadata = {
-  title: "Join the club | datagood",
   description: "Recruitment dates for datagood at UC Berkeley: applications, infosessions, interviews and decisions.",
 };
 

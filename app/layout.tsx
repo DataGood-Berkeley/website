@@ -14,14 +14,28 @@ const funnelSans = Funnel_Sans({
   weight: ["400", "500", "700"],
 });
 
+const title = "DataGood at Berkeley";
+const groupPhoto = {
+  url: "/datagood-group.jpg",
+  width: 1200,
+  height: 686,
+  alt: "DataGood members making hearts with their hands on the steps at Berkeley",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://datagood.studentorg.berkeley.edu"),
   openGraph: {
-    siteName: "DataGood at Berkeley",
+    title,
+    siteName: title,
     type: "website",
-    images: [{ url: "/heart-thumbnail.png", width: 1027, height: 944, alt: "DataGood at Berkeley" }],
+    images: [{ ...groupPhoto, type: "image/jpeg" }],
   },
-  title: "datagood",
+  twitter: {
+    card: "summary_large_image",
+    title,
+    images: [groupPhoto],
+  },
+  title,
   description:
     "A data science club at UC Berkeley. Student teams spend a semester building tech projects for client companies.",
 };
