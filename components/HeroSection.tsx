@@ -39,9 +39,9 @@ export default function HeroSection() {
         </p>
         <div className={styles.actions}>
           <div className={styles.buttons}>
-            <a className={styles.cta} href="mailto:datagood@berkeley.edu" onMouseEnter={beat} onFocus={beat}>
+            <Link prefetch={false} className={styles.cta} href="/partner" onMouseEnter={beat} onFocus={beat}>
               Partner with us
-            </a>
+            </Link>
             <Link prefetch={false} className={styles.join} href="/join">
               Join us
             </Link>

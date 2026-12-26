@@ -9,7 +9,7 @@ export default function ProjectCta() {
         id="partner"
         title="Bring us a project"
         text="We work with nonprofits, medical centers, research institutes and companies. One or two project managers and four to six teammates take on your project for 10 weeks."
-        button={{ href: "mailto:datagood@berkeley.edu", label: "Partner with us" }}
+        button={{ href: "/partner", label: "Partner with us" }}
       />
       <section className={styles.students}>
         <h2>For students</h2>

@@ -18,11 +18,11 @@
 	@events path /zoom /mtm /infosession /welcomenight /datathon
 	redir @events /join 302
 
-	@slash path_regexp slash ^/(about|team|student-life|projects|join)/$
+	@slash path_regexp slash ^/(about|team|student-life|projects|join|partner)/$
 	redir @slash /{re.slash.1} 308
 	@immutable path /_next/static/*
 	header @immutable Cache-Control "public, max-age=31536000, immutable"
-	@pages path /about /team /student-life /projects /join
+	@pages path /about /team /student-life /projects /join /partner
 	rewrite @pages {path}.html
 	file_server
 	handle_errors 404 {

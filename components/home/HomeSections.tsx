@@ -79,9 +79,9 @@ export default function HomeSections() {
             Bring us a project and we’ll put a team of five to eight students on it for 10 weeks. We’re open to all kinds
             of work and all kinds of clients.
           </p>
-          <a className={styles.button} href="mailto:datagood@berkeley.edu">
+          <Link prefetch={false} className={styles.button} href="/partner">
             Partner with us
-          </a>
+          </Link>
         </div>
       </section>
 
