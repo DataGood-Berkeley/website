@@ -113,7 +113,7 @@ test("partner links open the partner page, which loads its images and prefilled 
   await expect(page.getByRole("heading", { level: 1, name: "Bring us a problem" })).toBeVisible();
 });
 
-test("footer keeps email left, socials centered and OCF right on the same row", async ({ page }, info) => {
+test("footer is one row on desktop and stacks from the left on mobile", async ({ page }, info) => {
   await page.goto("/");
   const footer = page.locator("footer");
   const badge = footer.getByRole("img", { name: "Hosted by the OCF" });
@@ -126,21 +126,30 @@ test("footer keeps email left, socials centered and OCF right on the same row", 
   const image = await badge.boundingBox();
   const disclaimer = await footer.locator("p").boundingBox();
   if (!bounds || !email || !first || !last || !image || !disclaimer) throw new Error("Missing footer content");
-  const center = bounds.x + bounds.width / 2;
   const rowY = image.y + image.height / 2;
-  expect(Math.abs(email.y + email.height / 2 - rowY)).toBeLessThan(1);
-  expect(Math.abs((first.y + last.y + last.height) / 2 - rowY)).toBeLessThan(1);
-  expect(email.x + email.width).toBeLessThan(first.x);
-  expect(last.x + last.width).toBeLessThan(image.x);
   expect(Math.abs(email.x - (bounds.x + bounds.width - image.x - image.width))).toBeLessThan(1);
+  expect(Math.abs(first.y - last.y)).toBeLessThan(1);
   if (info.project.name === "desktop") {
-    expect(Math.abs(first.y - last.y)).toBeLessThan(1);
+    const center = bounds.x + bounds.width / 2;
+    expect(Math.abs(email.y + email.height / 2 - rowY)).toBeLessThan(1);
+    expect(Math.abs(first.y + first.height / 2 - rowY)).toBeLessThan(1);
+    expect(email.x + email.width).toBeLessThan(first.x);
+    expect(last.x + last.width).toBeLessThan(image.x);
     expect(Math.abs((first.x + last.x + last.width) / 2 - center)).toBeLessThan(1);
+    expect(disclaimer.y - Math.max(image.y + image.height, last.y + last.height)).toBeLessThanOrEqual(13);
   } else {
-    expect(Math.abs(first.x + first.width / 2 - center)).toBeLessThan(1);
-    expect(Math.abs(last.x + last.width / 2 - center)).toBeLessThan(1);
+    const instagram = await footer.getByRole("link", { name: "Instagram" }).boundingBox();
+    if (!instagram) throw new Error("Missing footer content");
+    for (const link of [email, instagram, last, first]) expect(link.height).toBeGreaterThanOrEqual(44);
+    expect(Math.abs(instagram.x - email.x)).toBeLessThan(1);
+    expect(Math.abs(disclaimer.x - email.x)).toBeLessThan(1);
+    expect(instagram.y).toBeGreaterThanOrEqual(email.y + email.height);
+    expect(instagram.x + instagram.width).toBeLessThan(last.x);
+    expect(last.x + last.width).toBeLessThan(first.x);
+    expect(disclaimer.y).toBeGreaterThan(first.y + first.height);
+    expect(disclaimer.x + disclaimer.width).toBeLessThan(image.x);
+    expect(Math.abs(disclaimer.y + disclaimer.height / 2 - rowY)).toBeLessThan(1);
   }
-  expect(disclaimer.y - Math.max(image.y + image.height, last.y + last.height)).toBeLessThanOrEqual(13);
 });
 
 test("each shared URL has the club title, group preview and heart icon without JavaScript", async ({ request }) => {
