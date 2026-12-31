@@ -31,9 +31,15 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 2.1;
-  object-fit: cover;
-  object-position: 50% 62%;
+}
+
+/* Trims the doors and bottom step, keeping every head and shoe in frame. */
+@media (min-width: 901px) {
+  .photo img {
+    aspect-ratio: 2.1;
+    object-fit: cover;
+    object-position: 50% 75%;
+  }
 }
 
 /* A small heading with its text in a wider column beside it */
@@ -115,10 +121,6 @@
 }
 
 @media (max-width: 900px) {
-  .photo img {
-    aspect-ratio: 1.4;
-  }
-
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
