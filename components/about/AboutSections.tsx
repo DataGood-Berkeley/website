@@ -35,10 +35,10 @@ export default function AboutSections() {
       <h1 className={styles.title}>Data science for good</h1>
       <div className={styles.photo}>
         <Image
-          src="/about/marina.webp"
-          alt="DataGood members dressed up for a social at the marina"
-          width={2000}
-          height={1500}
+          src="/home/club.webp"
+          alt="The whole DataGood club on the steps of a Berkeley building, everyone joining hands into hearts"
+          width={2600}
+          height={1487}
           sizes="92vw"
           loading="eager"
           fetchPriority="high"
