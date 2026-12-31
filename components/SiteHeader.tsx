@@ -45,16 +45,16 @@ const isPast = (id: string) => {
 
 /**
  * `current` is the href of the header link for the page being shown.
- * `logoAfter` is the id of an element that must scroll behind the header before the logo shows.
+ * `revealAfter` is the id of an element that must scroll behind the header before the logo and partner link show.
  */
-export default function SiteHeader({ current, logoAfter }: { current?: string; logoAfter?: string }) {
+export default function SiteHeader({ current, revealAfter }: { current?: string; revealAfter?: string }) {
   // Only matters on narrow screens, where the nav is behind the menu button.
   const [open, setOpen] = useState(false);
   const scrolled = useSyncExternalStore(onScroll, isScrolled, () => false);
-  const showLogo = useSyncExternalStore(
+  const revealed = useSyncExternalStore(
     onScrollOrResize,
-    () => !logoAfter || isPast(logoAfter),
-    () => !logoAfter,
+    () => !revealAfter || isPast(revealAfter),
+    () => !revealAfter,
   );
 
   return (
@@ -62,7 +62,7 @@ export default function SiteHeader({ current, logoAfter }: { current?: string; l
       <Link
         prefetch={false}
         href="/"
-        className={showLogo ? styles.home : `${styles.home} ${styles.away}`}
+        className={revealed ? styles.home : `${styles.home} ${styles.away}`}
         aria-label="datagood home"
         onClick={() => setOpen(false)}
         // Link keeps the scroll position when the page top is still in view, or on the same page.
@@ -92,10 +92,21 @@ export default function SiteHeader({ current, logoAfter }: { current?: string; l
             <HeartOutline />
           </Link>
         ))}
+        {/* Narrow screens only. Wide ones have the link at the end of the header. */}
+        <Link
+          prefetch={false}
+          href="/partner"
+          className={`${styles.link} ${styles.pg} ${styles.menuOnly}`}
+          aria-current={current === "/partner" ? "page" : undefined}
+          onClick={() => setOpen(false)}
+        >
+          Partner with us
+          <HeartOutline />
+        </Link>
       </nav>
       <Link
         prefetch={false}
-        className={styles.partner}
+        className={revealed ? styles.partner : `${styles.partner} ${styles.away}`}
         href="/partner"
         aria-current={current === "/partner" ? "page" : undefined}
         onClick={() => setOpen(false)}

@@ -45,7 +45,7 @@
   cursor: grabbing;
 }
 
-/* The heart's lower tip, from the sizing in lib/heart/engine.js. The header logo appears once it scrolls past. */
+/* The heart's lower tip, from the sizing in lib/heart/engine.js. The header logo and partner link appear once it scrolls past. */
 .end {
   position: absolute;
   top: calc(50cqh - 6px + 0.94 * min(41.4cqw, 39.1cqh + 51.6px));

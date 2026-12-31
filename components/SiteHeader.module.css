@@ -43,7 +43,7 @@
   transition: opacity 0.2s, visibility 0.2s;
 }
 
-/* Keeps its space, so the menu button stays put on narrow screens. */
+/* Keeps its space, so the nav and menu button stay put. */
 .away {
   opacity: 0;
   visibility: hidden;
@@ -147,6 +147,7 @@
   font-size: 16px;
   line-height: normal;
   white-space: nowrap;
+  transition: opacity 0.2s, visibility 0.2s;
 }
 
 .partner:hover {
@@ -158,6 +159,10 @@
 @media (min-width: 821px) {
   .partner {
     margin-left: 6px;
+  }
+
+  .menuOnly {
+    display: none;
   }
 }
 
@@ -183,6 +188,7 @@
 @media (prefers-reduced-motion: reduce) {
   .header,
   .home,
+  .partner,
   .pg path,
   .pg::after {
     transition: none;
@@ -201,6 +207,11 @@
   .mark {
     width: 35px;
     height: 32px;
+  }
+
+  /* The menu has its own partner link. */
+  .partner {
+    display: none;
   }
 
   .burger {
@@ -227,7 +238,6 @@
   }
 }
 
-/* Keeps the logo, partner link and menu button on one row on phones. */
 @media (max-width: 480px) {
   .header {
     column-gap: 12px;
@@ -236,10 +246,6 @@
   .home {
     gap: 8px;
     font-size: 19px;
-  }
-
-  .partner {
-    padding-inline: 14px;
   }
 
   /* Lines the icon up with the page edge, past the button's own empty space. */
@@ -255,10 +261,5 @@
 
   .home {
     font-size: 18px;
-  }
-
-  .partner {
-    padding-inline: 10px;
-    font-size: 15px;
   }
 }
