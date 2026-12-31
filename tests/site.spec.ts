@@ -80,7 +80,7 @@ for (const group of ["team", "projects", "student-life", "home"]) {
   });
 }
 
-test("partner links open the partner page, which loads its images and prefilled email", async ({ page }) => {
+test("partner links open the partner page, which loads its images and prefilled email", async ({ page }, info) => {
   const urls: string[] = [];
   page.on("request", request => {
     if (request.url().startsWith("http")) urls.push(request.url());
@@ -100,12 +100,34 @@ test("partner links open the partner page, which loads its images and prefilled 
   for (const link of await email.all()) await expect(link).toHaveAttribute("href", EMAIL_LINK);
 
   const partner = page.getByRole("link", { name: "Partner with us" });
+  const header = page.locator("header");
+  const logo = header.getByRole("link", { name: "datagood home" });
+  const link = header.getByRole("link", { name: "Partner with us" });
+  const menu = header.getByRole("button", { name: "Menu" });
+  const mobile = info.project.name === "mobile";
   for (const path of ["/", "/projects"]) {
     await page.goto(path);
-    for (const link of await partner.all()) await expect(link).toHaveAttribute("href", "/partner");
-    await page.locator("header").getByRole("link", { name: "Partner with us" }).click();
+    for (const item of await partner.all()) await expect(item).toHaveAttribute("href", "/partner");
+    if (path === "/") {
+      // The logo and, on desktop, the partner link stay hidden until the hero's heart scrolls behind the header.
+      const pastHero = () => page.evaluate(() => window.scrollTo(0, window.innerHeight));
+      const revealed = mobile ? [logo] : [logo, link];
+      for (const item of revealed) await expect(item).toBeHidden();
+      await pastHero();
+      for (const item of revealed) await expect(item).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      for (const item of revealed) await expect(item).toBeHidden();
+      if (!mobile) await pastHero();
+    }
+    if (mobile) {
+      // On mobile the partner link is in the menu, even at the top of the home page.
+      await expect(link).toBeHidden();
+      await menu.click();
+    }
+    await link.click();
     await expect(page).toHaveURL(/\/partner$/);
-    await expect(page.locator("header").getByRole("link", { name: "Partner with us" })).toHaveAttribute("aria-current", "page");
+    if (mobile) await menu.click();
+    await expect(link).toHaveAttribute("aria-current", "page");
   }
   await page.goto("/projects");
   await page.locator('[aria-haspopup="dialog"]').first().click();
